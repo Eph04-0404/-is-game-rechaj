@@ -1,16 +1,6 @@
-const nav=document.getElementById('nav');
-document.getElementById('hamb').addEventListener('click',()=>{const open=nav.classList.toggle('open');document.getElementById('hamb').setAttribute('aria-expanded',open?'true':'false')});
-document.getElementById('year').textContent=new Date().getFullYear();
-const overlay=document.getElementById('overlay');
-function showModal(type){const titles={login:'Konekte sou kont ou',register:'Kreye kont ou',support:'Kontakte IS GAME RECHAJ'};const desc={login:'Paj koneksyon an ap konstwi nan pwochen etap la.',register:'Paj enskripsyon an ap konstwi nan pwochen etap la.',support:'N ap ajoute enfòmasyon kontak ofisyèl la isit la.'};document.getElementById('dialogTitle').textContent=titles[type]||'IS GAME RECHAJ';document.getElementById('dialogDesc').textContent=desc[type]||'';overlay.classList.add('show')}
-document.querySelectorAll('[data-modal]').forEach(b=>b.addEventListener('click',()=>showModal(b.dataset.modal)));
-document.querySelectorAll('[data-service]').forEach(a=>a.addEventListener('click',()=>{showModal('register')}));
-function closeModal(){overlay.classList.remove('show')}
-document.getElementById('close').addEventListener('click',closeModal);document.getElementById('ok').addEventListener('click',closeModal);overlay.addEventListener('click',e=>{if(e.target===overlay)closeModal()});
-document.querySelectorAll('#nav a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
-// IS GAME RECHAJ - SUPABASE CONNECTION
+// IS GAME RECHAJ - SUPABASE
 
-const SUPABASE_URL =  "https://ijjlxpzvjlxvrosujubf.supabase.co";
+const SUPABASE_URL = "https://ijjlxpzvjlxvrosujubf.supabase.co";
 
 const SUPABASE_KEY = "sb_publishable_ysav7AmN1czzhrqUCADRzQ_Cg7cbMB-";
 
@@ -22,15 +12,109 @@ const supabaseClient = window.supabase.createClient(
 
 );
 
-// ENSKRIPSYON KLIYAN
+// NAVIGATION
 
-async function registerCustomer(email, password, fullName) {
+const nav = document.getElementById("nav");
 
-  const { data, error } = await supabaseClient.auth.signUp({
+const hamburger = document.getElementById("hamb");
 
-    email: email,
+hamburger.addEventListener("click", () => {
 
-    password: password,
+  const open = nav.classList.toggle("open");
+
+  hamburger.setAttribute("aria-expanded", open ? "true" : "false");
+
+});
+
+document.getElementById("year").textContent = new Date().getFullYear();
+
+// MODAL
+
+const overlay = document.getElementById("overlay");
+
+const registerForm = document.getElementById("registerForm");
+
+const loginForm = document.getElementById("loginForm");
+
+const formMessage = document.getElementById("formMessage");
+
+function showModal(type) {
+
+  registerForm.hidden = type !== "register";
+
+  loginForm.hidden = type !== "login";
+
+  formMessage.textContent = "";
+
+  document.getElementById("dialogTitle").textContent =
+
+    type === "register" ? "Kreye kont ou" : "Konekte sou kont ou";
+
+  document.getElementById("dialogDesc").textContent =
+
+    type === "register"
+
+      ? "Ranpli enfòmasyon sa yo pou kreye kont ou."
+
+      : "Antre imel ak modpas ou pou konekte.";
+
+  overlay.classList.add("show");
+
+}
+
+document.querySelectorAll("[data-modal]").forEach(button => {
+
+  button.addEventListener("click", () => showModal(button.dataset.modal));
+
+});
+
+document.querySelectorAll("[data-service]").forEach(button => {
+
+  button.addEventListener("click", () => showModal("register"));
+
+});
+
+function closeModal() {
+
+  overlay.classList.remove("show");
+
+}
+
+document.getElementById("close").addEventListener("click", closeModal);
+
+document.getElementById("ok").addEventListener("click", closeModal);
+
+overlay.addEventListener("click", event => {
+
+  if (event.target === overlay) closeModal();
+
+});
+
+document.querySelectorAll("#nav a").forEach(link => {
+
+  link.addEventListener("click", () => nav.classList.remove("open"));
+
+});
+
+// ENSKRIPSYON
+
+registerForm.addEventListener("submit", async event => {
+
+  event.preventDefault();
+
+  const fullName = document.getElementById("fullName").value.trim();
+
+  const email = document.getElementById("registerEmail").value.trim();
+
+  const password = document.getElementById("registerPassword").value;
+
+  formMessage.textContent = "Tanpri tann...";
+
+  const { error } = await supabaseClient.auth.signUp({
+
+    email,
+
+    password,
 
     options: {
 
@@ -42,58 +126,50 @@ async function registerCustomer(email, password, fullName) {
 
   if (error) {
 
-    alert(error.message);
+    formMessage.textContent = error.message;
 
     return;
 
   }
 
-  alert("Enskripsyon an reyisi! Verifye imèl ou.");
+  formMessage.textContent =
 
-  return data;
+    "Enskripsyon reyisi! Verifye imel ou pou konfime kont lan.";
 
-}
+});
 
-// KONEKSYON KLIYAN
+// KONEKSYON
 
-async function loginCustomer(email, password) {
+loginForm.addEventListener("submit", async event => {
 
-  const { data, error } = await supabaseClient.auth.signInWithPassword({
+  event.preventDefault();
 
-    email: email,
+  const email = document.getElementById("loginEmail").value.trim();
 
-    password: password
+  const password = document.getElementById("loginPassword").value;
+
+  formMessage.textContent = "Tanpri tann...";
+
+  const { error } = await supabaseClient.auth.signInWithPassword({
+
+    email,
+
+    password
 
   });
 
   if (error) {
 
-    alert(error.message);
+    formMessage.textContent = error.message;
 
     return;
 
   }
 
-  alert("Ou konekte avèk siksè!");
+  formMessage.textContent = "Ou konekte avèk siksè!";
 
-  return data;
+});
 
-}
 
-// DEKONEKSYON
 
-async function logoutCustomer() {
-
-  const { error } = await supabaseClient.auth.signOut();
-
-  if (error) {
-
-    alert(error.message);
-
-    return;
-
-  }
-
-  alert("Ou dekonekte.");
-
-}
+    
