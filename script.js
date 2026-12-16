@@ -8,3 +8,92 @@ document.querySelectorAll('[data-service]').forEach(a=>a.addEventListener('click
 function closeModal(){overlay.classList.remove('show')}
 document.getElementById('close').addEventListener('click',closeModal);document.getElementById('ok').addEventListener('click',closeModal);overlay.addEventListener('click',e=>{if(e.target===overlay)closeModal()});
 document.querySelectorAll('#nav a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
+// IS GAME RECHAJ - SUPABASE CONNECTION
+
+const SUPABASE_URL =  "https://ijjlxpzvjlxvrosujubf.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_ysav7AmN1czzhrqUCADRzQ_Cg7cbMB-";
+
+const supabaseClient = window.supabase.createClient(
+
+  SUPABASE_URL,
+
+  SUPABASE_KEY
+
+);
+
+// ENSKRIPSYON KLIYAN
+
+async function registerCustomer(email, password, fullName) {
+
+  const { data, error } = await supabaseClient.auth.signUp({
+
+    email: email,
+
+    password: password,
+
+    options: {
+
+      data: { full_name: fullName }
+
+    }
+
+  });
+
+  if (error) {
+
+    alert(error.message);
+
+    return;
+
+  }
+
+  alert("Enskripsyon an reyisi! Verifye imèl ou.");
+
+  return data;
+
+}
+
+// KONEKSYON KLIYAN
+
+async function loginCustomer(email, password) {
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+
+    email: email,
+
+    password: password
+
+  });
+
+  if (error) {
+
+    alert(error.message);
+
+    return;
+
+  }
+
+  alert("Ou konekte avèk siksè!");
+
+  return data;
+
+}
+
+// DEKONEKSYON
+
+async function logoutCustomer() {
+
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+
+    alert(error.message);
+
+    return;
+
+  }
+
+  alert("Ou dekonekte.");
+
+}
