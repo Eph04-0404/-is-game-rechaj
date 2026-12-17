@@ -15,6 +15,9 @@ h2{margin-top:0}
 .method{border:2px solid #e2eaf4;border-radius:13px;padding:17px;margin:12px 0;cursor:pointer}
 .method.selected{border-color:#0878ed;background:#f0f7ff}
 .method strong{font-size:17px}
+.payment-info{display:none;background:#eaf4ff;border:1px solid #b9d8ff;border-radius:12px;padding:16px;margin-top:16px;line-height:1.7}
+.payment-info.show{display:block}
+.payment-number{font-size:22px;font-weight:bold;color:#0878ed}
 label{display:block;font-weight:bold;font-size:14px;margin-top:20px}
 input{width:100%;padding:15px;border:1px solid #dce5ef;border-radius:10px;margin-top:9px;font-size:16px}
 button{width:100%;padding:15px;background:#0878ed;color:white;border:0;border-radius:10px;font-size:16px;font-weight:bold;margin-top:22px}
@@ -39,13 +42,21 @@ button{width:100%;padding:15px;background:#0878ed;color:white;border:0;border-ra
 <strong>🔵 NatCash</strong>
 <p>Depoze avèk NatCash</p>
 </div>
+<div class="payment-info" id="paymentInfo">
+<strong id="paymentTitle"></strong><br>
+Non moun k ap resevwa a: <strong>ERLANDER</strong><br>
+Nimewo pou voye lajan an:
+<div class="payment-number" id="paymentNumber"></div>
+<button type="button" onclick="copyNumber()">Kopye nimewo a</button>
+</div>
 
-<label for="amount">Montan ou vle depoze (HTG)</label>
+Montan ou vle depoze (HTG)
+Nimewo referans tranzaksyon an
+<p class="note">
+Apre ou fin fè peman an, antre nimewo referans tranzaksyon an epi voye demann lan. Administratè a ap verifye peman an. Bous ou pap kredite anvan verifikasyon.
+</p>
 
-<input type="number" id="amount" min="1" step="0.01" placeholder="Egzanp: 500">
-<p class="note">Apre ou fin voye demann lan, administratè a ap verifye peman an. Pa gen lajan k ap ajoute nan bous ou anvan verifikasyon.</p>
-
-<button type="button" onclick="sendDeposit()">Voye demann depo</button>
+Voye demann depo
 
 <p id="message"></p>
 </div>
@@ -57,78 +68,74 @@ const SUPABASE_KEY="sb_publishable_ysav7AmN1czzhrqUCADRzQ_Cg7cbMB-";
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let selectedMethod="";
 function choose(method,element){
- selectedMethod=method;
- document.querySelectorAll(".method").forEach(x=>x.classList.remove("selected"));
- element.classList.add("selected");
+  selectedMethod=method;
+  document.querySelectorAll(".method").forEach(x=>{
+    x.classList.remove("selected");
+  });
+  element.classList.add("selected");
+  const info=document.getElementById("paymentInfo");
+  const title=document.getElementById("paymentTitle");
+  const number=document.getElementById("paymentNumber");
+  if(method==="MonCash"){
+    title.textContent="🔴 Peye ak MonCash";
+    number.textContent="+509 44372356";
+  }else{
+    title.textContent="🔵 Peye ak NatCash";
+    number.textContent="+509 35702859";
+  }
+  info.classList.add("show");
+}
+async function copyNumber(){
+  const number=document.getElementById("paymentNumber").textContent;
+  const message=document.getElementById("message");
+  try{
+    await navigator.clipboard.writeText(number);
+    message.textContent="Nimewo a kopye avèk siksè.";
+  }catch(error){
+    message.textContent="Tanpri seleksyone nimewo a epi kopye li.";
+  }
 }
 async function sendDeposit(){
-
- const message=document.getElementById("message");
-
- const amount=Number(document.getElementById("amount").value);
-
- if(!selectedMethod){
-
-   message.textContent="Tanpri chwazi MonCash oswa NatCash.";
-
-   return;
-
- }
-
- if(!Number.isFinite(amount)||amount<=0){
-
-   message.textContent="Tanpri antre yon montan ki valab.";
-
-   return;
-
- }
-
- const {data,error}=await client.auth.getUser();
-
- if(error||!data.user){
-
-   message.textContent="Tanpri konekte sou kont ou anvan.";
-
-   return;
-
- }
-
- message.textContent="Tanpri tann...";
-
- const {error:depositError}=await client
-
-   .from("deposits")
-
-   .insert({
-
-     user_id:data.user.id,
-
-     amount:amount,
-
-     method:selectedMethod,
-
-     status:"pending"
-
-   });
-
- if(depositError){
-
-   message.textContent="Erè: "+depositError.message;
-
-   return;
-
- }
-
- message.textContent="Demann depo ou an voye avèk siksè. L ap tann verifikasyon administratè a.";
-
-}
- const message=document.getElementById("message");
- const amount=Number(document.getElementById("amount").value);
- if(!selectedMethod){message.textContent="Tanpri chwazi MonCash oswa NatCash.";return;}
- if(!Number.isFinite(amount)||amount<=0){message.textContent="Tanpri antre yon montan ki valab.";return;}
- const {data,error}=await client.auth.getUser();
- if(error||!data.user){message.textContent="Tanpri konekte sou kont ou anvan.";return;}
- message.textContent="Demann lan poko konekte ak sistèm depo sekirize a. Pa voye lajan pou kounye a.";
+  const message=document.getElementById("message");
+  const button=document.getElementById("submitButton");
+  const amount=Number(document.getElementById("amount").value);
+  const reference=document.getElementById("reference").value.trim();
+  if(!selectedMethod){
+    message.textContent="Tanpri chwazi MonCash oswa NatCash.";
+    return;
+  }
+  if(!Number.isFinite(amount)||amount<=0){
+    message.textContent="Tanpri antre yon montan ki valab.";
+    return;
+  }
+  if(!reference){
+    message.textContent="Tanpri antre nimewo referans tranzaksyon an.";
+    return;
+  }
+  const {data,error}=await client.auth.getUser();
+  if(error||!data.user){
+    message.textContent="Tanpri konekte sou kont ou anvan.";
+    return;
+  }
+  button.disabled=true;
+  message.textContent="Tanpri tann...";
+  const {error:depositError}=await client
+    .from("deposits")
+    .insert({
+      user_id:data.user.id,
+      amount:amount,
+      method:selectedMethod,
+      reference:reference,
+      status:"pending"
+    });
+  button.disabled=false;
+  if(depositError){
+    message.textContent="Erè: "+depositError.message;
+    return;
+  }
+  message.textContent="Demann depo ou an voye avèk siksè! L ap tann verifikasyon administratè a.";
+  document.getElementById("amount").value="";
+  document.getElementById("reference").value="";
 }
 </script>
 </body>
