@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Retrè Lajan | IS GAME RECHAJ</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #f2f6fc;
+      color: #142440;
+      font-family: Arial, sans-serif;
+    }
+    .container {
+      max-width: 480px;
+      margin: 25px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 18px;
+      box-shadow: 0 8px 30px #14244012;
+    }
+    .back {
+      color: #0878ed;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    h1 { font-size: 25px; margin-bottom: 8px; }
+    .subtitle { color: #718096; font-size: 14px; }
+    label {
+      display: block;
+      margin: 18px 0 8px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    input, select {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #dce5ef;
+      border-radius: 10px;
+      font-size: 15px;
+      background: #f9fbfe;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 22px;
+      border: 0;
+      border-radius: 10px;
+      background: #0878ed;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .notice {
+      margin-top: 20px;
+      padding: 13px;
+      background: #fff5df;
+      color: #805500;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    #message {
+      margin-top: 15px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <a class="back" href="dashboard.html">← Retounen</a>
+    <h1>Retrè Lajan</h1>
+    <p class="subtitle">Antre enfòmasyon pou mande yon retrè.</p>
+    <form id="withdrawForm">
+      <label for="method">Chwazi metòd retrè</label>
+      <select id="method" required>
+        <option value="">Chwazi yon metòd</option>
+        <option value="MonCash">MonCash</option>
+        <option value="NatCash">NatCash</option>
+      </select>
+      <label for="amount">Kantite lajan (HTG)</label>
+      <input id="amount" type="number" min="1" step="1"
+        placeholder="Egzanp: 500" required>
+      <label for="account">Nimewo kont MonCash/NatCash</label>
+      <input id="account" type="tel"
+        placeholder="Antre nimewo kont ou" required>
+      <label for="name">Non moun ki resevwa lajan an</label>
+      <input id="name" type="text"
+        placeholder="Antre non konplè ou" required>
+      <button type="submit">Voye demann retrè</button>
+    </form>
+    <div id="message" role="status"></div>
+    <div class="notice">
+      <strong>Enpòtan:</strong> Paj sa a se yon modèl pou demann retrè.
+      Sistèm retrè a poko konekte ak sèvè sekirize a. Pa gen lajan k ap
+      transfere, epi pa antre enfòmasyon peman reyèl pou kounye a.
+    </div>
+  </main>
+  <script>
+    document.getElementById("withdrawForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const method = document.getElementById("method").value;
+      const amount = Number(document.getElementById("amount").value);
+      const account = document.getElementById("account").value.trim();
+      const name = document.getElementById("name").value.trim();
+      const message = document.getElementById("message");
+      if (!method || !Number.isFinite(amount) || amount <= 0 ||
+          !account || !name) {
+        message.textContent = "Tanpri verifye tout enfòmasyon yo.";
+        message.style.color = "red";
+        return;
+      }
+      message.textContent =
+        "Demonstrasyon sèlman: demann retrè a poko anrejistre. Pa gen transfè k ap fèt.";
+      message.style.color = "#b06b00";
+    });
+  </script>
+</body>
+</html>
