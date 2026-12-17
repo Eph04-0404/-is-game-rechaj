@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Depo - IS GAME RECHAJ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f7fd;font-family:Arial,sans-serif;color:#172b4d}
+header{background:#0878ed;color:white;padding:22px}
+header a{color:white;text-decoration:none}
+main{max-width:500px;margin:30px auto;padding:16px}
+.card{background:white;padding:24px;border-radius:18px;box-shadow:0 5px 20px #14244012}
+h2{margin-top:0}
+.method{border:2px solid #e2eaf4;border-radius:13px;padding:17px;margin:12px 0;cursor:pointer}
+.method.selected{border-color:#0878ed;background:#f0f7ff}
+.method strong{font-size:17px}
+label{display:block;font-weight:bold;font-size:14px;margin-top:20px}
+input{width:100%;padding:15px;border:1px solid #dce5ef;border-radius:10px;margin-top:9px;font-size:16px}
+button{width:100%;padding:15px;background:#0878ed;color:white;border:0;border-radius:10px;font-size:16px;font-weight:bold;margin-top:22px}
+#message{font-size:13px;line-height:1.5}
+.note{font-size:12px;color:#718096;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+<a href="dashboard.html">← Retounen nan Dashboard</a>
+<h2>💰 Fè yon depo</h2>
+<p>Chwazi metòd peman ou.</p>
+</header>
+<main>
+<div class="card">
+<h2>Metòd peman</h2>
+<div class="method" onclick="choose('MonCash',this)">
+<strong>🔴 MonCash</strong>
+<p>Depoze avèk MonCash</p>
+</div>
+<div class="method" onclick="choose('NatCash',this)">
+<strong>🔵 NatCash</strong>
+<p>Depoze avèk NatCash</p>
+</div>
+
+Montan ou vle depoze (HTG)
+<p class="note">Apre ou fin voye demann lan, administratè a ap verifye peman an. Pa gen lajan k ap ajoute nan bous ou anvan verifikasyon.</p>
+
+Voye demann depo
+
+<p id="message"></p>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://ijjlxpzvjlxvrosujubf.supabase.co";
+const SUPABASE_KEY="METE_PUBLISHABLE_KEY_OU_ISIT";
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let selectedMethod="";
+function choose(method,element){
+ selectedMethod=method;
+ document.querySelectorAll(".method").forEach(x=>x.classList.remove("selected"));
+ element.classList.add("selected");
+}
+async function sendDeposit(){
+ const message=document.getElementById("message");
+ const amount=Number(document.getElementById("amount").value);
+ if(!selectedMethod){message.textContent="Tanpri chwazi MonCash oswa NatCash.";return;}
+ if(!Number.isFinite(amount)||amount<=0){message.textContent="Tanpri antre yon montan ki valab.";return;}
+ const {data,error}=await client.auth.getUser();
+ if(error||!data.user){message.textContent="Tanpri konekte sou kont ou anvan.";return;}
+ message.textContent="Demann lan poko konekte ak sistèm depo sekirize a. Pa voye lajan pou kounye a.";
+}
+</script>
+</body>
+</html>
