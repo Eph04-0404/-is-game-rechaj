@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meru | IS GAME RECHAJ</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #f2f6fc;
+      color: #142440;
+      font-family: Arial, sans-serif;
+    }
+    .container {
+      max-width: 480px;
+      margin: 25px auto;
+      padding: 25px;
+      background: white;
+      border-radius: 18px;
+      box-shadow: 0 8px 30px #14244012;
+    }
+    a { color: #0878ed; text-decoration: none; font-weight: bold; }
+    h1 { margin-bottom: 8px; font-size: 26px; }
+    p { color: #718096; font-size: 14px; line-height: 1.6; }
+    label {
+      display: block;
+      margin: 18px 0 8px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    input, select {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #dce5ef;
+      border-radius: 10px;
+      background: #f9fbfe;
+      font-size: 15px;
+    }
+    button {
+      width: 100%;
+      margin-top: 22px;
+      padding: 15px;
+      border: 0;
+      border-radius: 10px;
+      background: #0878ed;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .notice {
+      margin-top: 20px;
+      padding: 13px;
+      border-radius: 10px;
+      background: #fff5df;
+      color: #805500;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    #message { margin-top: 15px; font-size: 14px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <a href="dashboard.html">← Retounen</a>
+    <h1>Sèvis Meru</h1>
+    <p>Ranpli enfòmasyon yo pou fè yon demann sèvis Meru.</p>
+    <form id="meruForm">
+      <label for="username">Non itilizatè Meru</label>
+      <input id="username" type="text" placeholder="Egzanp: eph04" required>
+      <label for="amount">Kantite ou vle achte (USD)</label>
+      <input id="amount" type="number" min="1" step="0.01"
+        placeholder="Egzanp: 10" required>
+      <label for="note">Nòt (si genyen)</label>
+      <input id="note" type="text" placeholder="Lòt detay">
+      <button type="submit">Voye demann mwen</button>
+    </form>
+    <div id="message" role="status"></div>
+    <div class="notice">
+      <strong>Enpòtan:</strong> Paj sa a se yon modèl demann.
+      Li poko konekte ak sistèm kòmand oswa peman an. Pa gen tranzaksyon
+      k ap fèt epi pa voye lajan pou kounye a.
+    </div>
+  </main>
+  <script>
+    document.getElementById("meruForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const username = document.getElementById("username").value.trim();
+      const amount = Number(document.getElementById("amount").value);
+      const message = document.getElementById("message");
+      if (!username || !Number.isFinite(amount) || amount <= 0) {
+        message.textContent = "Tanpri verifye enfòmasyon ou yo.";
+        message.style.color = "red";
+        return;
+      }
+      message.textContent =
+        "Demonstrasyon sèlman: demann lan poko anrejistre nan sistèm nan.";
+      message.style.color = "#b06b00";
+    });
+  </script>
+</body>
+</html>
