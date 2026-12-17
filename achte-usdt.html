@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Achte USDT | IS GAME RECHAJ</title>
+  <style>
+    body { margin:0; font-family:Arial,sans-serif; background:#f4f7fb; color:#172033; }
+    header { background:#102b50; color:white; padding:18px; text-align:center; }
+    .container { max-width:450px; margin:35px auto; padding:25px; background:white; border-radius:14px; box-shadow:0 4px 15px #00000012; }
+    a { color:#1769aa; text-decoration:none; }
+    label { display:block; margin-top:18px; font-weight:bold; }
+    input, textarea { width:100%; box-sizing:border-box; padding:13px; margin-top:8px; border:1px solid #ccd5e0; border-radius:8px; font-size:16px; }
+    button { width:100%; padding:14px; margin-top:22px; border:0; border-radius:8px; background:#1769aa; color:white; font-size:16px; font-weight:bold; cursor:pointer; }
+    .notice { background:#fff4d6; padding:12px; border-radius:8px; font-size:14px; line-height:1.5; }
+  </style>
+</head>
+<body>
+<header>
+  <h2>IS GAME RECHAJ</h2>
+  <p>Achte USDT TRC20</p>
+</header>
+<div class="container">
+  <p><a href="dashboard.html">← Retounen nan Dashboard</a></p>
+  <h2>Fè yon demann pou achte USDT</h2>
+  <form id="usdtForm">
+    <label for="wallet">Adrès bous TRC20 ou</label>
+    <input id="wallet" type="text" placeholder="Kole adrès TRON ou" required>
+    <label for="amount">Montan USDT ou vle achte</label>
+    <input id="amount" type="number" min="1" step="0.01" placeholder="Egzanp: 25" required>
+    <label for="note">Nòt (si genyen)</label>
+    <textarea id="note" rows="3" placeholder="Lòt detay"></textarea>
+    <button type="submit">Voye demann mwen</button>
+  </form>
+  <p class="notice">
+    Paj sa a poko konekte ak sistèm kòmand lan. Pa voye lajan ni pataje kle prive oswa fraz sekrè bous ou.
+  </p>
+  <p id="message"></p>
+</div>
+<script>
+  document.getElementById("usdtForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+    document.getElementById("message").textContent =
+      "Demann nan poko anrejistre. Sistèm kòmand sekirize a poko konekte.";
+  });
+</script>
+</body>
+</html>
