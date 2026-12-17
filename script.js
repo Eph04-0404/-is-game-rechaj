@@ -168,7 +168,11 @@ loginForm.addEventListener("submit", async event => {
 
   formMessage.textContent = "Ou konekte avèk siksè!";
 
-});
+setTimeout(() => {
+
+  window.location.href = "dashboard.html";
+
+}, 1000);
 
 
 
