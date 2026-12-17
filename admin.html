@@ -96,12 +96,15 @@ button,a{display:inline-block;border:0;border-radius:8px;padding:12px 16px;backg
 
 </section>
 
-</section>
 <section class="card">
 
-<h3>Jesyon depo</h3>
+<h3>Jesyon depo MonCash / NatCash</h3>
 
-<p>Verifye demann depo MonCash ak NatCash kliyan yo.</p>
+<div id="depositList">
+
+  Ap chaje demann depo yo...
+
+</div>
 
 </section>
 <section class="card">
@@ -280,7 +283,87 @@ document.getElementById("searchCustomer").addEventListener("input", function() {
   });
 
 });
-    verifyAdmin().then(() => loadCustomers());
+    async function loadDeposits() {
+
+  const list = document.getElementById("depositList");
+
+  list.textContent = "Ap chaje demann depo yo...";
+
+  const { data, error } = await client
+
+    .from("deposits")
+
+    .select("id, user_id, amount, method, reference, status, created_at")
+
+    .order("created_at", { ascending: false });
+
+  if (error) {
+
+    list.textContent = "Erè depo: " + error.message;
+
+    return;
+
+  }
+
+  if (!data || data.length === 0) {
+
+    list.textContent = "Pa gen demann depo pou kounye a.";
+
+    return;
+
+  }
+
+  list.innerHTML = "";
+
+  data.forEach(deposit => {
+
+    const item = document.createElement("div");
+
+    item.style.cssText =
+
+      "padding:15px;border-bottom:1px solid #ddd;overflow-wrap:anywhere;";
+
+    const title = document.createElement("strong");
+
+    title.textContent = "Depo #" + deposit.id;
+
+    const details = document.createElement("p");
+
+    details.textContent =
+
+      "Kantite: " + deposit.amount +
+
+      " HTG | Metòd: " + deposit.method;
+
+    const reference = document.createElement("p");
+
+    reference.textContent =
+
+      "Referans: " + (deposit.reference || "Pa bay");
+
+    const status = document.createElement("p");
+
+    status.textContent = "Estati: " + deposit.status;
+
+    const user = document.createElement("p");
+
+    user.textContent = "ID kliyan: " + deposit.user_id;
+
+    item.append(title, details, reference, status, user);
+
+    list.appendChild(item);
+
+  });
+
+}
+
+verifyAdmin().then(async () => {
+
+  await loadCustomers();
+
+  await loadDeposits();
+
+});
 
 </script>
   </body>
