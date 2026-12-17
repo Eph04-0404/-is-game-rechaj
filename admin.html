@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ht">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Admin Dashboard | IS GAME RECHAJ</title>
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;font-family:Arial,sans-serif;background:#eef2f7;color:#172033}
+
+header{background:#10264a;color:white;padding:22px}
+
+header h2{margin:0}
+
+header p{margin:7px 0 0;color:#cbdaf3}
+
+main{max-width:1000px;margin:25px auto;padding:15px}
+
+.card{background:white;padding:20px;border-radius:14px;margin-bottom:17px;box-shadow:0 3px 12px #0001}
+
+h3{margin-top:0;color:#174ea6}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+
+.stat{background:#f4f7fc;padding:17px;border-radius:10px}
+
+.stat strong{display:block;font-size:23px;margin-top:8px;color:#174ea6}
+
+button,a{display:inline-block;border:0;border-radius:8px;padding:12px 16px;background:#1769e0;color:white;text-decoration:none;font-weight:bold;cursor:pointer}
+
+.logout{background:#dc3545}
+
+.warning{background:#fff4d6;color:#765400;padding:14px;border-radius:9px;line-height:1.5}
+
+#status{font-weight:bold}
+
+</style>
+</head>
+<body>
+  <header>
+
+<h2>IS GAME RECHAJ</h2>
+
+<p>ADMINISTRATION • ESPAS ADMINISTRATÈ</p>
+
+</header>
+<main>
+  <section class="card">
+
+<h3>Byenveni nan Admin Dashboard</h3>
+
+<p id="status">Ap verifye kont ou...</p>
+
+<button class="logout" id="logoutBtn">Dekonekte</button>
+
+</section>
+<section class="card">
+
+<h3>Rezime administrasyon</h3>
+
+<div class="grid">
+
+<div class="stat">Kliyan<strong>Jesyon kliyan</strong></div>
+
+<div class="stat">Depo<strong>MonCash / NatCash</strong></div>
+
+<div class="stat">Retrè<strong>Demann retrè</strong></div>
+
+<div class="stat">Kòmand<strong>Sèvis kliyan</strong></div>
+
+</div>
+
+</section>
+<section class="card">
+
+<h3>Jesyon kliyan</h3>
+
+<p>Espas sa a pral pèmèt ou konsilte lis kliyan yo.</p>
+
+</section>
+<section class="card">
+
+<h3>Jesyon depo</h3>
+
+<p>Verifye demann depo MonCash ak NatCash kliyan yo.</p>
+
+</section>
+<section class="card">
+
+<h3>Jesyon retrè</h3>
+
+<p>Konsilte demann retrè kliyan yo.</p>
+
+</section>
+<section class="card">
+
+<h3>Jesyon kòmand</h3>
+
+<p>Free Fire, eFootball, USDT TRC20, Meru ak Wise.</p>
+
+</section>
+<section class="card">
+
+<h3>Jesyon pwodwi ak pri</h3>
+
+<p>Espas pou jere sèvis ak pri yo.</p>
+
+</section>
+<section class="card">
+
+<div class="warning">
+
+<strong>AVI SEKIRITE</strong><br>
+
+Paj sa a poko konekte ak fonksyon administrasyon ki otorize tranzaksyon yo. Pa apwouve depo, retrè oswa kòmand isit la pou kounye a. Pa gen lajan k ap deplase sou paj sa a.
+
+</div>
+  
+
+</section>
+<p><a href="dashboard.html">Retounen nan Dashboard kliyan</a></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</body>
+
+</html>
