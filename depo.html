@@ -21,6 +21,7 @@ h2{margin-top:0}
 label{display:block;font-weight:bold;font-size:14px;margin-top:20px}
 input{width:100%;padding:15px;border:1px solid #dce5ef;border-radius:10px;margin-top:9px;font-size:16px}
 button{width:100%;padding:15px;background:#0878ed;color:white;border:0;border-radius:10px;font-size:16px;font-weight:bold;margin-top:22px}
+button:disabled{opacity:.6}
 #message{font-size:13px;line-height:1.5}
 .note{font-size:12px;color:#718096;line-height:1.6}
 </style>
@@ -49,15 +50,18 @@ Nimewo pou voye lajan an:
 <div class="payment-number" id="paymentNumber"></div>
 <button type="button" onclick="copyNumber()">Kopye nimewo a</button>
 </div>
-
-Montan ou vle depoze (HTG)
-Nimewo referans tranzaksyon an
+<label for="amount">Montan ou vle depoze (HTG)</label>
+<input type="number" id="amount" min="1" step="0.01" placeholder="Egzanp: 500">
+<label for="reference">Nimewo referans tranzaksyon an</label>
+<input type="text" id="reference" placeholder="Antre nimewo tranzaksyon ou">
+<label for="receipt">Prèv peman (foto resi a)</label>
+<input type="file" id="receipt" accept="image/jpeg,image/png,image/webp">
 <p class="note">
-Apre ou fin fè peman an, antre nimewo referans tranzaksyon an epi voye demann lan. Administratè a ap verifye peman an. Bous ou pap kredite anvan verifikasyon.
+Tanpri voye foto resi peman an. Administratè a ap verifye peman an anvan li ajoute lajan nan bous ou.
 </p>
-
+<button type="button" id="submitButton" onclick="sendDeposit()">
 Voye demann depo
-
+</button>
 <p id="message"></p>
 </div>
 </main>
@@ -73,7 +77,6 @@ function choose(method,element){
     x.classList.remove("selected");
   });
   element.classList.add("selected");
-  const info=document.getElementById("paymentInfo");
   const title=document.getElementById("paymentTitle");
   const number=document.getElementById("paymentNumber");
   if(method==="MonCash"){
@@ -83,7 +86,7 @@ function choose(method,element){
     title.textContent="🔵 Peye ak NatCash";
     number.textContent="+509 35702859";
   }
-  info.classList.add("show");
+  document.getElementById("paymentInfo").classList.add("show");
 }
 async function copyNumber(){
   const number=document.getElementById("paymentNumber").textContent;
@@ -92,7 +95,7 @@ async function copyNumber(){
     await navigator.clipboard.writeText(number);
     message.textContent="Nimewo a kopye avèk siksè.";
   }catch(error){
-    message.textContent="Tanpri seleksyone nimewo a epi kopye li.";
+    message.textContent="Tanpri kopye nimewo a manyèlman.";
   }
 }
 async function sendDeposit(){
@@ -100,6 +103,7 @@ async function sendDeposit(){
   const button=document.getElementById("submitButton");
   const amount=Number(document.getElementById("amount").value);
   const reference=document.getElementById("reference").value.trim();
+  const file=document.getElementById("receipt").files[0];
   if(!selectedMethod){
     message.textContent="Tanpri chwazi MonCash oswa NatCash.";
     return;
@@ -112,31 +116,61 @@ async function sendDeposit(){
     message.textContent="Tanpri antre nimewo referans tranzaksyon an.";
     return;
   }
+  if(!file){
+    message.textContent="Tanpri chwazi foto resi peman an.";
+    return;
+  }
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+    message.textContent="Chwazi yon foto JPG, PNG oswa WEBP.";
+    return;
+  }
+  if(file.size>5*1024*1024){
+    message.textContent="Foto a twò gwo. Maksimòm lan se 5 MB.";
+    return;
+  }
   const {data,error}=await client.auth.getUser();
   if(error||!data.user){
     message.textContent="Tanpri konekte sou kont ou anvan.";
     return;
   }
   button.disabled=true;
-  message.textContent="Tanpri tann...";
+  message.textContent="Tanpri tann, n ap voye foto resi a...";
+  const userId=data.user.id;
+  const extension=file.type==="image/png"?"png":
+                  file.type==="image/webp"?"webp":"jpg";
+  const filePath=userId+"/"+crypto.randomUUID()+"."+extension;
+  const {error:uploadError}=await client.storage
+    .from("payment-receipts")
+    .upload(filePath,file,{
+      contentType:file.type,
+      upsert:false
+    });
+  if(uploadError){
+    button.disabled=false;
+    message.textContent="Erè lè n ap voye foto a: "+uploadError.message;
+    return;
+  }
+  message.textContent="Foto a voye. N ap anrejistre demann lan...";
   const {error:depositError}=await client
     .from("deposits")
     .insert({
-      user_id:data.user.id,
+      user_id:userId,
       amount:amount,
       method:selectedMethod,
       reference:reference,
+      receipt_path:filePath,
       status:"pending"
     });
   button.disabled=false;
   if(depositError){
-    message.textContent="Erè: "+depositError.message;
+    message.textContent="Foto a voye, men demann depo a pa anrejistre: "+depositError.message;
     return;
   }
-  message.textContent="Demann depo ou an voye avèk siksè! L ap tann verifikasyon administratè a.";
+  message.textContent="Demann depo ou an voye avèk siksè! Administratè a ap verifye peman an.";
   document.getElementById("amount").value="";
   document.getElementById("reference").value="";
+  document.getElementById("receipt").value="";
 }
 </script>
 </body>
-</html>
+</html>  
