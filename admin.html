@@ -76,12 +76,25 @@ button,a{display:inline-block;border:0;border-radius:8px;padding:12px 16px;backg
 
 </div>
 
-</section>
 <section class="card">
 
 <h3>Jesyon kliyan</h3>
 
-<p>Espas sa a pral pèmèt ou konsilte lis kliyan yo.</p>
+<input
+
+  type="text"
+
+  id="searchCustomer"
+
+  placeholder="Chèche kliyan..."
+
+  style="width:100%;padding:12px;margin-bottom:15px;border:1px solid #ccc;border-radius:8px;"
+
+>
+
+<div id="customerList">Ap chaje kliyan yo...</div>
+
+</section>
 
 </section>
 <section class="card">
@@ -190,7 +203,84 @@ document.getElementById("logoutBtn").addEventListener("click",async()=>{
 
 });
 
-verifyAdmin();
+async function loadCustomers() {
+
+  const list = document.getElementById("customerList");
+
+  list.textContent = "Ap chaje kliyan yo...";
+
+  const { data, error } = await client
+
+    .from("profiles")
+
+    .select("id, full_name, role, created_at")
+
+    .order("created_at", { ascending: false });
+
+  if (error) {
+
+    list.textContent = "Erè: " + error.message;
+
+    return;
+
+  }
+
+  if (!data || data.length === 0) {
+
+    list.textContent = "Pa gen kliyan pou montre.";
+
+    return;
+
+  }
+
+  list.innerHTML = "";
+
+  data.forEach(customer => {
+
+    const item = document.createElement("div");
+
+    item.style.cssText =
+
+      "padding:14px;border-bottom:1px solid #ddd;";
+
+    const name = document.createElement("strong");
+
+    name.textContent = customer.full_name || "San non";
+
+    const role = document.createElement("p");
+
+    role.textContent = "Wòl: " + customer.role;
+
+    const date = document.createElement("p");
+
+    date.textContent = customer.created_at
+
+      ? "Enskri: " + new Date(customer.created_at).toLocaleDateString()
+
+      : "";
+
+    item.append(name, role, date);
+
+    list.appendChild(item);
+
+  });
+
+}
+
+document.getElementById("searchCustomer").addEventListener("input", function() {
+
+  const search = this.value.toLowerCase();
+
+  document.querySelectorAll("#customerList > div").forEach(item => {
+
+    item.style.display =
+
+      item.textContent.toLowerCase().includes(search) ? "" : "none";
+
+  });
+
+});
+    verifyAdmin().then(() => loadCustomers());
 
 </script>
   </body>
