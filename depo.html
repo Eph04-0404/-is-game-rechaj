@@ -62,6 +62,66 @@ function choose(method,element){
  element.classList.add("selected");
 }
 async function sendDeposit(){
+
+ const message=document.getElementById("message");
+
+ const amount=Number(document.getElementById("amount").value);
+
+ if(!selectedMethod){
+
+   message.textContent="Tanpri chwazi MonCash oswa NatCash.";
+
+   return;
+
+ }
+
+ if(!Number.isFinite(amount)||amount<=0){
+
+   message.textContent="Tanpri antre yon montan ki valab.";
+
+   return;
+
+ }
+
+ const {data,error}=await client.auth.getUser();
+
+ if(error||!data.user){
+
+   message.textContent="Tanpri konekte sou kont ou anvan.";
+
+   return;
+
+ }
+
+ message.textContent="Tanpri tann...";
+
+ const {error:depositError}=await client
+
+   .from("deposits")
+
+   .insert({
+
+     user_id:data.user.id,
+
+     amount:amount,
+
+     method:selectedMethod,
+
+     status:"pending"
+
+   });
+
+ if(depositError){
+
+   message.textContent="Erè: "+depositError.message;
+
+   return;
+
+ }
+
+ message.textContent="Demann depo ou an voye avèk siksè. L ap tann verifikasyon administratè a.";
+
+}
  const message=document.getElementById("message");
  const amount=Number(document.getElementById("amount").value);
  if(!selectedMethod){message.textContent="Tanpri chwazi MonCash oswa NatCash.";return;}
