@@ -128,6 +128,72 @@ Paj sa a poko konekte ak fonksyon administrasyon ki otorize tranzaksyon yo. Pa a
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-</body>
+  <script>
+
+const SUPABASE_URL = "https://ijjlxpzvjlxvrosujubf.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_ysav7AmN1czzhrqUCADRzQ_Cg7cbMB-";
+
+const client = window.supabase.createClient(
+
+  SUPABASE_URL,
+
+  SUPABASE_KEY
+
+);
+
+async function verifyAdmin(){
+
+  const {data:{user},error} = await client.auth.getUser();
+
+  if(error || !user){
+
+    location.href = "index.html";
+
+    return;
+
+  }
+
+  const {data:profile,error:profileError} = await client
+
+    .from("profiles")
+
+    .select("role,full_name")
+
+    .eq("id",user.id)
+
+    .single();
+
+  if(profileError || !profile || profile.role !== "admin"){
+
+    document.getElementById("status").textContent =
+
+      "AKSÈ REFIZE — Ou pa administratè.";
+
+    return;
+
+  }
+
+  document.getElementById("status").textContent =
+
+    "Ou konekte kòm ADMIN: " +
+
+    (profile.full_name || user.email);
+
+}
+
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+
+  await client.auth.signOut();
+
+  location.href = "index.html";
+
+});
+
+verifyAdmin();
+
+</script>
+  </body>
 
 </html>
+
