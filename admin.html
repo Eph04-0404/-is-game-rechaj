@@ -21,6 +21,7 @@ button,a{display:inline-block;border:0;border-radius:8px;padding:12px 16px;backg
 .warning{background:#fff4d6;color:#765400;padding:14px;border-radius:9px;line-height:1.5}
 .deposit-item,.customer-item{padding:15px;border-bottom:1px solid #ddd;overflow-wrap:anywhere}
 .receipt-link{display:inline-block;margin-top:8px;background:#0878ed;color:white;padding:10px 14px;border-radius:8px}
+.customer-code{color:#0878ed;font-weight:bold}
 #status{font-weight:bold}
 </style>
 </head>
@@ -110,7 +111,7 @@ async function loadCustomers(){
  list.textContent="Ap chaje kliyan yo...";
  const {data,error}=await client
  .from("profiles")
- .select("id,full_name,role,created_at")
+ .select("id,full_name,role,created_at,customer_code")
  .order("created_at",{ascending:false});
  if(error){
    list.textContent="Erè: "+error.message;
@@ -126,12 +127,15 @@ async function loadCustomers(){
    item.className="customer-item";
    const name=document.createElement("strong");
    name.textContent=customer.full_name||"San non";
+   const code=document.createElement("p");
+   code.className="customer-code";
+   code.textContent="Kòd kliyan: "+(customer.customer_code||"Pa genyen");
    const role=document.createElement("p");
    role.textContent="Wòl: "+customer.role;
    const date=document.createElement("p");
    date.textContent=customer.created_at?
    "Enskri: "+new Date(customer.created_at).toLocaleDateString():"";
-   item.append(name,role,date);
+   item.append(name,code,role,date);
    list.appendChild(item);
  });
 }
@@ -156,12 +160,34 @@ async function loadDeposits(){
    list.textContent="Pa gen demann depo pou kounye a.";
    return;
  }
+ // Chèche kòd kliyan yo
+ const userIds=[...new Set(data.map(d=>d.user_id).filter(Boolean))];
+ let profiles={};
+ if(userIds.length>0){
+   const {data:profileData,error:profileError}=await client
+     .from("profiles")
+     .select("id,customer_code,full_name")
+     .in("id",userIds);
+   if(!profileError&&profileData){
+     profileData.forEach(p=>{
+       profiles[p.id]=p;
+     });
+   }
+ }
  list.innerHTML="";
  for(const deposit of data){
    const item=document.createElement("div");
    item.className="deposit-item";
+   const customer=profiles[deposit.user_id];
    const title=document.createElement("strong");
    title.textContent="Depo #"+deposit.id;
+   const customerName=document.createElement("p");
+   customerName.textContent="Kliyan: "+
+     (customer?.full_name||"Non pa disponib");
+   const code=document.createElement("p");
+   code.className="customer-code";
+   code.textContent="Kòd kliyan: "+
+     (customer?.customer_code||"Pa genyen");
    const details=document.createElement("p");
    details.textContent="Kantite: "+deposit.amount+
    " HTG | Metòd: "+deposit.method;
@@ -170,10 +196,10 @@ async function loadDeposits(){
    const status=document.createElement("p");
    status.textContent="Estati: "+deposit.status;
    const user=document.createElement("p");
-   user.textContent="ID kliyan: "+deposit.user_id;
+   user.textContent="ID teknik kliyan: "+deposit.user_id;
    const date=document.createElement("p");
    date.textContent="Dat: "+new Date(deposit.created_at).toLocaleString();
-   item.append(title,details,reference,status,user,date);
+   item.append(title,customerName,code,details,reference,status,user,date);
    if(deposit.receipt_path){
      const receiptText=document.createElement("p");
      receiptText.textContent="Prèv peman:";
@@ -186,7 +212,8 @@ async function loadDeposits(){
        .from("payment-receipts")
        .createSignedUrl(deposit.receipt_path,300);
      if(photoError||!photoData||!photoData.signedUrl){
-       link.textContent="Foto pa disponib: "+photoError.message;
+       link.textContent="Foto pa disponib: "+
+         (photoError?.message||"Erè enkoni");
        link.removeAttribute("href");
      }else{
        link.href=photoData.signedUrl;
@@ -209,4 +236,4 @@ async function startAdmin(){
 startAdmin();
 </script>
 </body>
-</html>   
+</html>
