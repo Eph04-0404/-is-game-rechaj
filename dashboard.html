@@ -6,190 +6,47 @@
 <title>Dashboard - IS GAME RECHAJ</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- background:#f3f7fc;
- color:#172b4d;
- font-family:Arial,sans-serif
-}
-header{
- background:#0878ed;
- color:white;
- padding:25px 17px;
- border-radius:0 0 22px 22px
-}
-.top{
- display:flex;
- align-items:center;
- gap:13px
-}
-.avatar{
- width:65px;
- height:65px;
- border-radius:50%;
- background:white;
- color:#0878ed;
- display:grid;
- place-items:center;
- font-size:27px;
- font-weight:bold;
- overflow:hidden;
- flex-shrink:0
-}
-.avatar img{
- width:100%;
- height:100%;
- object-fit:cover
-}
-.profile h3{
- margin:0 0 7px;
- font-size:21px
-}
-.profile p{
- margin:0;
- font-size:13px;
- opacity:.9
-}
-.profile .customer-code{
- margin-top:9px;
- font-size:15px;
- color:white;
- font-weight:bold;
- opacity:1;
- letter-spacing:.5px
-}
-.profile .customer-code strong{
- color:#fff;
- font-size:17px
-}
-main{
- max-width:650px;
- margin:auto;
- padding:18px
-}
-.balance{
- background:linear-gradient(130deg,#0878ed,#06449d);
- color:white;
- padding:23px;
- border-radius:19px;
- margin:20px 0;
- box-shadow:0 8px 20px #0878ed25
-}
-.balance p{
- margin:0;
- font-size:14px
-}
-.balance h1{
- font-size:32px;
- margin:13px 0
-}
-.actions{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:12px
-}
-.action{
- background:white;
- border-radius:15px;
- padding:17px 10px;
- text-align:center;
- text-decoration:none;
- color:#0878ed;
- font-weight:bold;
- box-shadow:0 3px 15px #172b4d0c
-}
-.action span{
- display:block;
- font-size:25px;
- margin-bottom:8px
-}
-h3.title{
- font-size:18px;
- margin:27px 0 14px
-}
-.services{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:12px
-}
-.service{
- background:white;
- border-radius:15px;
- padding:18px 12px;
- text-decoration:none;
- color:#172b4d;
- box-shadow:0 3px 15px #172b4d0c
-}
-.service span{
- font-size:26px;
- display:block;
- margin-bottom:12px
-}
-.service b{
- font-size:14px
-}
-.service p{
- font-size:11px;
- color:#8290a4;
- margin:7px 0 0
-}
-.history{
- background:white;
- border-radius:15px;
- padding:18px;
- margin-top:13px
-}
-.history a{
- display:block;
- text-decoration:none;
- color:#0878ed;
- padding:12px 0;
- border-bottom:1px solid #edf1f6;
- font-weight:bold;
- font-size:14px
-}
-.history a:last-child{
- border:0
-}
-.note{
- font-size:11px;
- color:#75849a;
- line-height:1.6
-}
-.logout{
- width:100%;
- padding:14px;
- border:0;
- border-radius:10px;
- background:#fff0f0;
- color:#d33;
- font-weight:bold;
- margin:22px 0;
- font-size:15px
-}
-#message{
- font-size:13px;
- color:#d33
-}
-@media(max-width:350px){
- .service,.action{padding:13px 8px}
- .profile h3{font-size:17px}
-}
+body{margin:0;background:#f3f7fc;color:#172b4d;font-family:Arial,sans-serif}
+header{background:#0878ed;color:white;padding:25px 17px;border-radius:0 0 22px 22px}
+.top{display:flex;align-items:center;gap:13px}
+.avatar{width:65px;height:65px;border-radius:50%;background:white;color:#0878ed;display:grid;place-items:center;font-size:27px;font-weight:bold;overflow:hidden;flex-shrink:0;cursor:pointer}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.profile h3{margin:0 0 7px;font-size:21px}
+.profile p{margin:0;font-size:13px;opacity:.9}
+.profile .customer-code{margin-top:9px;font-size:15px;color:white;font-weight:bold;opacity:1;letter-spacing:.5px}
+.profile .customer-code strong{color:#fff;font-size:17px}
+main{max-width:650px;margin:auto;padding:18px}
+.balance{background:linear-gradient(130deg,#0878ed,#06449d);color:white;padding:23px;border-radius:19px;margin:20px 0;box-shadow:0 8px 20px #0878ed25}
+.balance p{margin:0;font-size:14px}
+.balance h1{font-size:32px;margin:13px 0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.action{background:white;border-radius:15px;padding:17px 10px;text-align:center;text-decoration:none;color:#0878ed;font-weight:bold;box-shadow:0 3px 15px #172b4d0c}
+.action span{display:block;font-size:25px;margin-bottom:8px}
+h3.title{font-size:18px;margin:27px 0 14px}
+.services{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.service{background:white;border-radius:15px;padding:18px 12px;text-decoration:none;color:#172b4d;box-shadow:0 3px 15px #172b4d0c}
+.service span{font-size:26px;display:block;margin-bottom:12px}
+.service b{font-size:14px}
+.service p{font-size:11px;color:#8290a4;margin:7px 0 0}
+.history{background:white;border-radius:15px;padding:18px;margin-top:13px}
+.history a{display:block;text-decoration:none;color:#0878ed;padding:12px 0;border-bottom:1px solid #edf1f6;font-weight:bold;font-size:14px}
+.history a:last-child{border:0}
+.note{font-size:11px;color:#75849a;line-height:1.6}
+.logout{width:100%;padding:14px;border:0;border-radius:10px;background:#fff0f0;color:#d33;font-weight:bold;margin:22px 0;font-size:15px}
+#message{font-size:13px;color:#d33;overflow-wrap:anywhere}
+@media(max-width:350px){.service,.action{padding:13px 8px}.profile h3{font-size:17px}}
 </style>
 </head>
 <body>
 <header>
  <div class="top">
-
-👤
-
+  <label class="avatar" for="photoInput" id="avatar">👤</label>
   <input type="file" id="photoInput" accept="image/*" hidden>
   <div class="profile">
    <h3 id="customerName">Kliyan IS GAME RECHAJ</h3>
    <p>Byenveni nan espas pèsonèl ou</p>
    <p class="customer-code">
-    🆔 ID kliyan:
-    <strong id="customerCode">Ap chaje...</strong>
+    🆔 ID kliyan: <strong id="customerCode">Ap chaje...</strong>
    </p>
   </div>
  </div>
@@ -201,51 +58,39 @@ h3.title{
  <p>Balans sa a ap konekte ak bous kliyan an nan pwochen etap la.</p>
 </div>
 <div class="actions">
- <a class="action" href="depo.html">
-  <span>💳</span>Depo
- </a>
- <a class="action" href="retire.html">
-  <span>💸</span>Retire
- </a>
+ <a class="action" href="depo.html"><span>💳</span>Depo</a>
+ <a class="action" href="retire.html"><span>💸</span>Retire</a>
 </div>
 <h3 class="title">Sèvis mwen yo</h3>
 <div class="services">
  <a class="service" href="meru.html">
-  <span>💳</span>
-  <b>Rechaj Meru</b>
+  <span>💳</span><b>Rechaj Meru</b>
   <p>Rechaje kont Meru ou</p>
  </a>
  <a class="service" href="wise.html">
-  <span>💼</span>
-  <b>Rechaj Wise</b>
+  <span>💼</span><b>Rechaj Wise</b>
   <p>Rechaje kont Wise ou</p>
  </a>
  <a class="service" href="achte-usdt.html">
-  <span>₮</span>
-  <b>Achte USDT</b>
+  <span>₮</span><b>Achte USDT</b>
   <p>Achte USDT fasil</p>
  </a>
  <a class="service" href="vann-usdt.html">
-  <span>💵</span>
-  <b>Vann USDT</b>
+  <span>💵</span><b>Vann USDT</b>
   <p>Vann USDT ou</p>
  </a>
 </div>
 <h3 class="title">Aktivite mwen yo</h3>
 <div class="history">
- <a href="komand.html">
-  📦 Istwa kòmand mwen →
- </a>
- <a href="tranzaksyon.html">
-  📊 Istwa tranzaksyon mwen →
- </a>
+ <a href="komand.html">📦 Istwa kòmand mwen →</a>
+ <a href="tranzaksyon.html">📊 Istwa tranzaksyon mwen →</a>
 </div>
 <p class="note">
  Pou sekirite ou, depo, retrè ak tranzaksyon yo dwe verifye sou sèvè a anvan yo valide.
 </p>
-<button type="button" class="logout" id="logout">
- Dekonekte
-</button>
+
+Dekonekte
+
 <p id="message"></p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -258,33 +103,42 @@ const client=window.supabase.createClient(
 );
 async function start(){
  const message=document.getElementById("message");
- const {data,error}=await client.auth.getUser();
- if(error || !data.user){
-  window.location.href="index.html";
-  return;
+ const codeElement=document.getElementById("customerCode");
+ try{
+  const {data,error}=await client.auth.getUser();
+  if(error || !data.user){
+   window.location.href="index.html";
+   return;
+  }
+  const user=data.user;
+  const {data:profile,error:profileError}=await client
+   .from("profiles")
+   .select("full_name,customer_code")
+   .eq("id",user.id)
+   .maybeSingle();
+  const name=profile?.full_name ||
+   user.user_metadata?.full_name ||
+   user.email ||
+   "Kliyan";
+  document.getElementById("customerName").textContent=name;
+  document.getElementById("avatar").textContent=
+   name.charAt(0).toUpperCase();
+  if(profileError){
+   codeElement.textContent="Erè";
+   message.textContent="Erè Supabase: "+profileError.message;
+   return;
+  }
+  if(!profile){
+   codeElement.textContent="Pwofil pa jwenn";
+   message.textContent="Kont sa a poko gen yon pwofil nan profiles.";
+   return;
+  }
+  codeElement.textContent=
+   profile.customer_code || "Kòd poko disponib";
+ }catch(error){
+  codeElement.textContent="Erè";
+  message.textContent="Pwoblèm koneksyon: "+error.message;
  }
- const user=data.user;
- const {data:profile,error:profileError}=await client
-  .from("profiles")
-  .select("full_name,customer_code")
-  .eq("id",user.id)
-  .maybeSingle();
- const name=profile?.full_name ||
-  user.user_metadata?.full_name ||
-  user.email ||
-  "Kliyan";
- document.getElementById("customerName").textContent=name;
- document.getElementById("avatar").textContent=
-  name.charAt(0).toUpperCase();
- if(profileError){
-  document.getElementById("customerCode").textContent=
-   "Pa disponib";
-  message.textContent=
-   "Nou pa kapab chaje kòd kliyan an kounye a.";
-  return;
- }
- document.getElementById("customerCode").textContent=
-  profile?.customer_code || "Kòd poko disponib";
 }
 start();
 document.getElementById("photoInput").addEventListener("change",function(e){
@@ -295,8 +149,7 @@ document.getElementById("photoInput").addEventListener("change",function(e){
   const img=document.createElement("img");
   img.src=reader.result;
   img.alt="Foto pwofil";
-  const avatar=document.getElementById("avatar");
-  avatar.replaceChildren(img);
+  document.getElementById("avatar").replaceChildren(img);
  };
  reader.readAsDataURL(file);
 });
@@ -304,7 +157,7 @@ document.getElementById("logout").addEventListener("click",async()=>{
  const {error}=await client.auth.signOut();
  if(error){
   document.getElementById("message").textContent=
-   "Erè pandan dekoneksyon an. Eseye ankò.";
+   "Erè pandan dekoneksyon: "+error.message;
   return;
  }
  window.location.href="index.html";
