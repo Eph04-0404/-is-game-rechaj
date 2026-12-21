@@ -54,8 +54,8 @@ h3.title{font-size:18px;margin:27px 0 14px}
 <main>
 <div class="balance">
  <p>💰 Balans bous mwen</p>
- <h1 id="balance">0.00 HTG</h1>
- <p>Balans sa a ap konekte ak bous kliyan an nan pwochen etap la.</p>
+ <h1 id="balance">Ap chaje...</h1>
+ <p>Balans bous kliyan IS GAME RECHAJ</p>
 </div>
 <div class="actions">
  <a class="action" href="depo.html"><span>💳</span>Depo</a>
@@ -104,6 +104,7 @@ const client=window.supabase.createClient(
 async function start(){
  const message=document.getElementById("message");
  const codeElement=document.getElementById("customerCode");
+ const balanceElement=document.getElementById("balance");
  try{
   const {data,error}=await client.auth.getUser();
   if(error || !data.user){
@@ -125,18 +126,40 @@ async function start(){
    name.charAt(0).toUpperCase();
   if(profileError){
    codeElement.textContent="Erè";
-   message.textContent="Erè Supabase: "+profileError.message;
+   message.textContent="Erè pwofil: "+profileError.message;
    return;
   }
   if(!profile){
    codeElement.textContent="Pwofil pa jwenn";
-   message.textContent="Kont sa a poko gen yon pwofil nan profiles.";
+   message.textContent="Kont sa a poko gen pwofil.";
    return;
   }
   codeElement.textContent=
    profile.customer_code || "Kòd poko disponib";
+  // Chèche balans kliyan ki konekte a
+  const {data:wallet,error:walletError}=await client
+   .from("wallets")
+   .select("balance")
+   .eq("user_id",user.id)
+   .maybeSingle();
+  if(walletError){
+   balanceElement.textContent="Erè";
+   message.textContent=
+    "Erè pandan chajman balans: "+walletError.message;
+   return;
+  }
+  if(!wallet){
+   balanceElement.textContent="0.00 HTG";
+   return;
+  }
+  const amount=Number(wallet.balance || 0);
+  balanceElement.textContent=
+   amount.toLocaleString("en-US",{
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
+   })+" HTG";
  }catch(error){
-  codeElement.textContent="Erè";
+  balanceElement.textContent="Erè";
   message.textContent="Pwoblèm koneksyon: "+error.message;
  }
 }
