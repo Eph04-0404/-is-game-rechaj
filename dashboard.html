@@ -32,7 +32,7 @@ h3.title{font-size:18px;margin:27px 0 14px}
 .history a{display:block;text-decoration:none;color:#0878ed;padding:12px 0;border-bottom:1px solid #edf1f6;font-weight:bold;font-size:14px}
 .history a:last-child{border:0}
 .note{font-size:11px;color:#75849a;line-height:1.6}
-.logout{width:100%;padding:14px;border:0;border-radius:10px;background:#fff0f0;color:#d33;font-weight:bold;margin:22px 0;font-size:15px}
+.logout{width:100%;padding:14px;border:0;border-radius:10px;background:#d33;color:white;font-weight:bold;margin:22px 0;font-size:15px;cursor:pointer}
 #message{font-size:13px;color:#d33;overflow-wrap:anywhere}
 @media(max-width:350px){.service,.action{padding:13px 8px}.profile h3{font-size:17px}}
 </style>
@@ -136,7 +136,6 @@ async function start(){
   }
   codeElement.textContent=
    profile.customer_code || "Kòd poko disponib";
-  // Chèche balans kliyan ki konekte a
   const {data:wallet,error:walletError}=await client
    .from("wallets")
    .select("balance")
@@ -177,13 +176,18 @@ document.getElementById("photoInput").addEventListener("change",function(e){
  reader.readAsDataURL(file);
 });
 document.getElementById("logout").addEventListener("click",async()=>{
+ const button=document.getElementById("logout");
+ const message=document.getElementById("message");
+ button.disabled=true;
+ button.textContent="Ap dekonekte...";
  const {error}=await client.auth.signOut();
  if(error){
-  document.getElementById("message").textContent=
-   "Erè pandan dekoneksyon: "+error.message;
+  message.textContent="Erè pandan dekoneksyon: "+error.message;
+  button.disabled=false;
+  button.textContent="Dekonekte";
   return;
  }
- window.location.href="index.html";
+ window.location.replace("index.html");
 });
 </script>
 </body>
