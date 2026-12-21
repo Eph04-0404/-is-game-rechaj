@@ -1,178 +1,114 @@
 <!DOCTYPE html>
 <html lang="ht">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Retrè Lajan | IS GAME RECHAJ</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 20px;
-      background: #f2f6fc;
-      color: #142440;
-      font-family: Arial, sans-serif;
-    }
-    .container {
-      max-width: 480px;
-      margin: 25px auto;
-      background: white;
-      padding: 25px;
-      border-radius: 18px;
-      box-shadow: 0 8px 30px #14244012;
-    }
-    .back {
-      color: #0878ed;
-      text-decoration: none;
-      font-weight: bold;
-    }
-    h1 { font-size: 25px; margin-bottom: 8px; }
-    .subtitle { color: #718096; font-size: 14px; }
-    label {
-      display: block;
-      margin: 18px 0 8px;
-      font-weight: bold;
-      font-size: 14px;
-    }
-    input, select {
-      width: 100%;
-      padding: 14px;
-      border: 1px solid #dce5ef;
-      border-radius: 10px;
-      font-size: 15px;
-      background: #f9fbfe;
-    }
-    button {
-      width: 100%;
-      padding: 15px;
-      margin-top: 22px;
-      border: 0;
-      border-radius: 10px;
-      background: #0878ed;
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    button:disabled {
-      opacity: .6;
-      cursor: not-allowed;
-    }
-    .notice {
-      margin-top: 20px;
-      padding: 13px;
-      background: #fff5df;
-      color: #805500;
-      border-radius: 10px;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-    #message {
-      margin-top: 15px;
-      font-size: 14px;
-      line-height: 1.5;
-      overflow-wrap: anywhere;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retrè Lajan | IS GAME RECHAJ</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#f2f6fc;color:#142440;font-family:Arial,sans-serif}
+.container{max-width:480px;margin:25px auto;background:white;padding:25px;border-radius:18px;box-shadow:0 8px 30px #14244012}
+.back{color:#0878ed;text-decoration:none;font-weight:bold}
+h1{font-size:25px;margin-bottom:8px}
+.subtitle{color:#718096;font-size:14px}
+label{display:block;margin:18px 0 8px;font-weight:bold;font-size:14px}
+input,select{width:100%;padding:14px;border:1px solid #dce5ef;border-radius:10px;font-size:15px;background:#f9fbfe}
+button{width:100%;padding:15px;margin-top:22px;border:0;border-radius:10px;background:#0878ed;color:white;font-size:16px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
+.notice{margin-top:20px;padding:13px;background:#fff5df;color:#805500;border-radius:10px;font-size:13px;line-height:1.5}
+#message{margin-top:15px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+</style>
 </head>
 <body>
-  <main class="container">
-    <a class="back" href="dashboard.html">← Retounen</a>
+<main class="container">
+
+← Retounen
+
 <h1>Retrè Lajan</h1>
 <p class="subtitle">Antre enfòmasyon pou mande yon retrè.</p>
 <form id="withdrawForm">
-  <label for="method">Chwazi metòd retrè</label>
-  <select id="method" required>
-    <option value="">Chwazi yon metòd</option>
-    <option value="MonCash">MonCash</option>
-    <option value="NatCash">NatCash</option>
-  </select>
-  <label for="amount">Kantite lajan (HTG)</label>
-  <input id="amount" type="number" min="1" step="1"
-    placeholder="Egzanp: 500" required>
-  <label for="account">Nimewo kont MonCash/NatCash</label>
-  <input id="account" type="tel"
-    placeholder="Antre nimewo kont ou" required>
-  <label for="name">Non moun ki resevwa lajan an</label>
-  <input id="name" type="text"
-    placeholder="Antre non konplè ou" required>
-  <button type="submit" id="submitBtn">
-    Voye demann retrè
-  </button>
+
+Chwazi metòd retrè
+<option value="">Chwazi yon metòd</option>
+<option value="MonCash">MonCash</option>
+<option value="NatCash">NatCash</option>
+</select>
+
+Kantite lajan (HTG)
+Nimewo kont MonCash/NatCash
+Non moun ki resevwa lajan an
+Voye demann retrè
+
 </form>
 <div id="message" role="status"></div>
 <div class="notice">
-  <strong>Enpòtan:</strong> Demann retrè yo antre an atant
-  pou admin verifye yo. Voye demann lan pa vle di transfè
-  MonCash oswa NatCash la fèt.
+<strong>Enpòtan:</strong> Demann retrè yo antre an atant pou admin verifye yo. Voye demann lan pa vle di transfè MonCash oswa NatCash la fèt.
 </div>
-  </main>
-  <script>
-    const SUPABASE_URL =
-      "https://ijjlxpzvjlxvrosujubq.supabase.co";
-    const SUPABASE_KEY =
-      "sb_publishable_ysav7AmN1czzhrqUCADRzQ_Cg7cbMB-";
-    const client = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
-    const form = document.getElementById("withdrawForm");
-    const button = document.getElementById("submitBtn");
-    const message = document.getElementById("message");
-    form.addEventListener("submit", async function(e) {
-      e.preventDefault();
-      message.textContent = "";
-      button.disabled = true;
-      button.textContent = "Tanpri tann...";
-      try {
-        const { data: userData, error: authError } =
-          await client.auth.getUser();
-        if (authError || !userData.user) {
-          throw new Error("Ou dwe konekte pou mande retrè.");
-        }
-        const method =
-          document.getElementById("method").value;
-        const amount =
-          Number(document.getElementById("amount").value);
-        const account =
-          document.getElementById("account").value.trim();
-        const name =
-          document.getElementById("name").value.trim();
-        if (
-          !method ||
-          !Number.isFinite(amount) ||
-          amount <= 0 ||
-          !account ||
-          !name
-        ) {
-          throw new Error("Tanpri verifye tout enfòmasyon yo.");
-        }
-        const { data, error } = await client.rpc(
-          "request_withdrawal",
-          {
-            p_method: method,
-            p_amount: amount,
-            p_account_number: account,
-            p_recipient_name: name
-          }
-        );
-        if (error) throw error;
-        message.style.color = "green";
-        message.textContent =
-          "Demann retrè ou anrejistre avèk siksè! " +
-          "Li an atant pou admin verifye li. " +
-          "Nimewo demann: " + data;
-        form.reset();
-      } catch (error) {
-        message.style.color = "red";
-        message.textContent =
-          "Erè: " + error.message;
-      } finally {
-        button.disabled = false;
-        button.textContent = "Voye demann retrè";
-      }
+</main>
+<script>
+const SUPABASE_URL="https://ijjlxpzvjlxvrosujubq.supabase.co";
+const SUPABASE_KEY="sb_publishable_ysav7AmN1czzhrqUCADRzQ_Cg7cbMB-";
+const client=window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY,
+  {
+    auth:{
+      persistSession:true,
+      autoRefreshToken:true,
+      detectSessionInUrl:true
+    }
+  }
+);
+const form=document.getElementById("withdrawForm");
+const button=document.getElementById("submitBtn");
+const message=document.getElementById("message");
+async function getConnectedUser(){
+  const {data,error}=await client.auth.getSession();
+  if(error) throw error;
+  if(data.session?.user){
+    return data.session.user;
+  }
+  const refreshed=await client.auth.refreshSession();
+  if(refreshed.error) throw refreshed.error;
+  if(refreshed.data.session?.user){
+    return refreshed.data.session.user;
+  }
+  throw new Error("Ou pa konekte. Tanpri dekonekte epi konekte ankò.");
+}
+form.addEventListener("submit",async function(e){
+  e.preventDefault();
+  message.textContent="";
+  button.disabled=true;
+  button.textContent="Tanpri tann...";
+  try{
+    const user=await getConnectedUser();
+    const method=document.getElementById("method").value;
+    const amount=Number(document.getElementById("amount").value);
+    const account=document.getElementById("account").value.trim();
+    const name=document.getElementById("name").value.trim();
+    if(!method||!Number.isFinite(amount)||amount<=0||!account||!name){
+      throw new Error("Tanpri verifye tout enfòmasyon yo.");
+    }
+    const {data,error}=await client.rpc("request_withdrawal",{
+      p_method:method,
+      p_amount:amount,
+      p_account_number:account,
+      p_recipient_name:name
     });
-  </script>
+    if(error) throw error;
+    message.style.color="green";
+    message.textContent=
+      "Demann retrè ou anrejistre avèk siksè! Li an atant pou admin verifye li. Nimewo demann: "+data;
+    form.reset();
+  }catch(error){
+    message.style.color="red";
+    message.textContent="Erè: "+error.message;
+  }finally{
+    button.disabled=false;
+    button.textContent="Voye demann retrè";
+  }
+});
+</script>
 </body>
 </html>
