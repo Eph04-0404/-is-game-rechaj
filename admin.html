@@ -8,24 +8,23 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#eef2f7;color:#172033}
 header{background:#10264a;color:white;padding:22px}
-header h2{margin:0}
-header p{margin:7px 0 0;color:#cbdaf3}
 main{max-width:1000px;margin:25px auto;padding:15px}
 .card{background:white;padding:20px;border-radius:14px;margin-bottom:17px;box-shadow:0 3px 12px #0001}
 h3{margin-top:0;color:#174ea6}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
 .stat{background:#f4f7fc;padding:17px;border-radius:10px}
-.stat strong{display:block;font-size:23px;margin-top:8px;color:#174ea6}
+.stat strong{display:block;font-size:20px;margin-top:8px;color:#174ea6}
 button,a{display:inline-block;border:0;border-radius:8px;padding:12px 16px;background:#1769e0;color:white;text-decoration:none;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.6;cursor:not-allowed}
-.logout{background:#dc3545}
+button:disabled{opacity:.6}
+.logout,.reject{background:#dc3545}
 .approve{background:#16803c;margin:10px 5px 5px 0}
-.reject{background:#dc3545;margin:10px 5px 5px 0}
-.warning{background:#fff4d6;color:#765400;padding:14px;border-radius:9px;line-height:1.5}
+.reject{margin:10px 5px 5px 0}
 .deposit-item,.customer-item{padding:15px;border-bottom:1px solid #ddd;overflow-wrap:anywhere}
-.receipt-link{display:inline-block;margin-top:8px;background:#0878ed;color:white;padding:10px 14px;border-radius:8px}
+.receipt-link{margin-top:8px;background:#0878ed;color:white;padding:10px 14px;border-radius:8px}
 .customer-code{color:#0878ed;font-weight:bold}
-#status{font-weight:bold}
+#status{font-weight:bold;overflow-wrap:anywhere}
+.warning{background:#fff4d6;color:#765400;padding:14px;border-radius:9px;line-height:1.5}
+input{width:100%;padding:12px;margin-bottom:15px;border:1px solid #ccc;border-radius:8px}
 </style>
 </head>
 <body>
@@ -50,8 +49,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 </section>
 <section class="card">
 <h3>Jesyon kliyan</h3>
-<input type="text" id="searchCustomer" placeholder="Chèche kliyan..."
-style="width:100%;padding:12px;margin-bottom:15px;border:1px solid #ccc;border-radius:8px;">
+<input type="text" id="searchCustomer" placeholder="Chèche kliyan...">
 <div id="customerList">Ap chaje kliyan yo...</div>
 </section>
 <section class="card">
@@ -91,9 +89,10 @@ const client=window.supabase.createClient(
   SUPABASE_KEY
 );
 async function verifyAdmin(){
+ const status=document.getElementById("status");
  const {data:{user},error}=await client.auth.getUser();
  if(error||!user){
-   location.href="index.html";
+   status.textContent="OU PA KONEKTE. Tanpri konekte sou kont ou anvan.";
    return false;
  }
  const {data:profile,error:profileError}=await client
@@ -101,13 +100,16 @@ async function verifyAdmin(){
    .select("role,full_name")
    .eq("id",user.id)
    .single();
- if(profileError||!profile||profile.role!=="admin"){
-   document.getElementById("status").textContent=
-   "AKSÈ REFIZE — Ou pa administratè.";
+ if(profileError){
+   status.textContent="Erè lè sistèm nan ap verifye w: "+profileError.message;
    return false;
  }
- document.getElementById("status").textContent=
- "Ou konekte kòm ADMIN: "+(profile.full_name||user.email);
+ if(!profile||profile.role!=="admin"){
+   status.textContent="AKSÈ REFIZE — Kont sa a pa gen wòl administratè.";
+   return false;
+ }
+ status.textContent="Ou konekte kòm ADMIN: "+
+   (profile.full_name||user.email);
  return true;
 }
 document.getElementById("logoutBtn").addEventListener("click",async()=>{
@@ -116,16 +118,15 @@ document.getElementById("logoutBtn").addEventListener("click",async()=>{
 });
 async function loadCustomers(){
  const list=document.getElementById("customerList");
- list.textContent="Ap chaje kliyan yo...";
  const {data,error}=await client
    .from("profiles")
    .select("id,full_name,role,created_at,customer_code")
    .order("created_at",{ascending:false});
  if(error){
-   list.textContent="Erè: "+error.message;
+   list.textContent="Erè kliyan: "+error.message;
    return;
  }
- if(!data||data.length===0){
+ if(!data||!data.length){
    list.textContent="Pa gen kliyan pou montre.";
    return;
  }
@@ -142,7 +143,7 @@ async function loadCustomers(){
    role.textContent="Wòl: "+customer.role;
    const date=document.createElement("p");
    date.textContent=customer.created_at?
-   "Enskri: "+new Date(customer.created_at).toLocaleDateString():"";
+     "Enskri: "+new Date(customer.created_at).toLocaleDateString():"";
    item.append(name,code,role,date);
    list.appendChild(item);
  });
@@ -155,7 +156,6 @@ document.getElementById("searchCustomer").addEventListener("input",function(){
 });
 async function loadDeposits(){
  const list=document.getElementById("depositList");
- list.textContent="Ap chaje demann depo yo...";
  const {data,error}=await client
    .from("deposits")
    .select("id,user_id,amount,method,reference,status,created_at,receipt_path")
@@ -164,20 +164,18 @@ async function loadDeposits(){
    list.textContent="Erè depo: "+error.message;
    return;
  }
- if(!data||data.length===0){
+ if(!data||!data.length){
    list.textContent="Pa gen demann depo pou kounye a.";
    return;
  }
  const userIds=[...new Set(data.map(d=>d.user_id).filter(Boolean))];
  let profiles={};
- if(userIds.length>0){
-   const {data:rows,error:profileError}=await client
+ if(userIds.length){
+   const {data:rows}=await client
      .from("profiles")
      .select("id,customer_code,full_name")
      .in("id",userIds);
-   if(!profileError&&rows){
-     rows.forEach(p=>profiles[p.id]=p);
-   }
+   if(rows) rows.forEach(p=>profiles[p.id]=p);
  }
  list.innerHTML="";
  for(const deposit of data){
@@ -186,53 +184,43 @@ async function loadDeposits(){
    const customer=profiles[deposit.user_id];
    const title=document.createElement("strong");
    title.textContent="Depo #"+deposit.id;
-   const name=document.createElement("p");
-   name.textContent="Kliyan: "+(customer?.full_name||"Non pa disponib");
-   const code=document.createElement("p");
-   code.className="customer-code";
-   code.textContent="Kòd kliyan: "+(customer?.customer_code||"Pa genyen");
-   const amount=document.createElement("p");
-   amount.textContent="Kantite: "+deposit.amount+" HTG";
-   const method=document.createElement("p");
-   method.textContent="Metòd: "+deposit.method;
-   const reference=document.createElement("p");
-   reference.textContent="Referans: "+(deposit.reference||"Pa bay");
-   const status=document.createElement("p");
-   status.textContent="Estati: "+deposit.status;
-   const date=document.createElement("p");
-   date.textContent="Dat: "+new Date(deposit.created_at).toLocaleString();
-   item.append(title,name,code,amount,method,reference,status,date);
+   const details=[
+     "Kliyan: "+(customer?.full_name||"Non pa disponib"),
+     "Kòd kliyan: "+(customer?.customer_code||"Pa genyen"),
+     "Kantite: "+deposit.amount+" HTG",
+     "Metòd: "+deposit.method,
+     "Referans: "+(deposit.reference||"Pa bay"),
+     "Estati: "+deposit.status,
+     "Dat: "+new Date(deposit.created_at).toLocaleString()
+   ];
+   item.appendChild(title);
+   details.forEach(t=>{
+     const p=document.createElement("p");
+     p.textContent=t;
+     item.appendChild(p);
+   });
    if(deposit.receipt_path){
-     const receiptText=document.createElement("p");
-     receiptText.textContent="Prèv peman:";
-     const link=document.createElement("a");
-     link.textContent="Wè foto resi a";
-     link.className="receipt-link";
-     link.target="_blank";
-     link.rel="noopener noreferrer";
      const {data:photoData,error:photoError}=await client.storage
        .from("payment-receipts")
        .createSignedUrl(deposit.receipt_path,300);
+     const link=document.createElement("a");
+     link.className="receipt-link";
+     link.target="_blank";
+     link.rel="noopener noreferrer";
      if(!photoError&&photoData?.signedUrl){
        link.href=photoData.signedUrl;
+       link.textContent="Wè foto resi a";
      }else{
-       link.textContent="Foto pa disponib: "+
-         (photoError?.message||"Erè enkoni");
+       link.textContent="Foto pa disponib";
      }
-     item.append(receiptText,link);
-   }else{
-     const noReceipt=document.createElement("p");
-     noReceipt.textContent="Pa gen foto resi ki anrejistre.";
-     item.appendChild(noReceipt);
+     item.appendChild(link);
    }
    if(deposit.status==="pending"){
      const approve=document.createElement("button");
      approve.className="approve";
      approve.textContent="APWOUVE DEPO";
      approve.onclick=async()=>{
-       if(!confirm("Èske ou verifye peman sa a epi ou vle ajoute "+deposit.amount+" HTG nan bous kliyan an?")){
-         return;
-       }
+       if(!confirm("Èske ou verifye peman sa a epi ou vle ajoute "+deposit.amount+" HTG nan bous kliyan an?"))return;
        approve.disabled=true;
        const {error}=await client.rpc("approve_deposit",{
          p_deposit_id:deposit.id
@@ -242,16 +230,14 @@ async function loadDeposits(){
          approve.disabled=false;
          return;
        }
-       alert("Depo a apwouve. Bous kliyan an kredite.");
+       alert("Depo a apwouve.");
        await loadDeposits();
      };
      const reject=document.createElement("button");
      reject.className="reject";
      reject.textContent="REFIZE DEPO";
      reject.onclick=async()=>{
-       if(!confirm("Èske ou sèten ou vle refize depo sa a?")){
-         return;
-       }
+       if(!confirm("Èske ou sèten ou vle refize depo sa a?"))return;
        reject.disabled=true;
        const {error}=await client.rpc("reject_deposit",{
          p_deposit_id:deposit.id
@@ -271,7 +257,6 @@ async function loadDeposits(){
 }
 async function loadWithdrawals(){
  const list=document.getElementById("withdrawalList");
- list.textContent="Ap chaje demann retrè yo...";
  const {data,error}=await client
    .from("withdrawals")
    .select("id,user_id,method,amount,account_number,recipient_name,status,created_at")
@@ -280,7 +265,7 @@ async function loadWithdrawals(){
    list.textContent="Erè retrè: "+error.message;
    return;
  }
- if(!data||data.length===0){
+ if(!data||!data.length){
    list.textContent="Pa gen demann retrè pou kounye a.";
    return;
  }
@@ -291,9 +276,7 @@ async function loadWithdrawals(){
      .from("profiles")
      .select("id,full_name,customer_code")
      .in("id",userIds);
-   if(rows){
-     rows.forEach(p=>profiles[p.id]=p);
-   }
+   if(rows) rows.forEach(p=>profiles[p.id]=p);
  }
  list.innerHTML="";
  for(const withdrawal of data){
@@ -313,9 +296,9 @@ async function loadWithdrawals(){
      "Estati: "+withdrawal.status,
      "Dat: "+new Date(withdrawal.created_at).toLocaleString()
    ];
-   details.forEach(text=>{
+   details.forEach(t=>{
      const p=document.createElement("p");
-     p.textContent=text;
+     p.textContent=t;
      item.appendChild(p);
    });
    if(withdrawal.status==="pending"){
@@ -323,10 +306,7 @@ async function loadWithdrawals(){
      approve.className="approve";
      approve.textContent="APWOUVE RETRÈ";
      approve.onclick=async()=>{
-       if(!confirm(
-         "Èske ou deja voye "+withdrawal.amount+
-         " HTG bay kliyan an? Se sèlman apre transfè a ou dwe apwouve."
-       )) return;
+       if(!confirm("Èske ou deja voye "+withdrawal.amount+" HTG bay kliyan an? Se sèlman apre transfè a ou dwe apwouve."))return;
        approve.disabled=true;
        const {error}=await client.rpc("approve_withdrawal",{
          p_withdrawal_id:withdrawal.id
@@ -343,9 +323,7 @@ async function loadWithdrawals(){
      reject.className="reject";
      reject.textContent="REFIZE RETRÈ";
      reject.onclick=async()=>{
-       if(!confirm(
-         "Èske ou sèten ou vle refize retrè sa a? Lajan an ap retounen nan bous kliyan an."
-       )) return;
+       if(!confirm("Èske ou sèten ou vle refize retrè sa a? Lajan an ap retounen nan bous kliyan an."))return;
        reject.disabled=true;
        const {error}=await client.rpc("reject_withdrawal",{
          p_withdrawal_id:withdrawal.id
