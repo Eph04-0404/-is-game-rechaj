@@ -17,7 +17,10 @@ h3{margin-top:0;color:#174ea6}
 .stat{background:#f4f7fc;padding:17px;border-radius:10px}
 .stat strong{display:block;font-size:23px;margin-top:8px;color:#174ea6}
 button,a{display:inline-block;border:0;border-radius:8px;padding:12px 16px;background:#1769e0;color:white;text-decoration:none;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
 .logout{background:#dc3545}
+.approve{background:#16803c;margin:10px 5px 5px 0}
+.reject{background:#dc3545;margin:10px 5px 5px 0}
 .warning{background:#fff4d6;color:#765400;padding:14px;border-radius:9px;line-height:1.5}
 .deposit-item,.customer-item{padding:15px;border-bottom:1px solid #ddd;overflow-wrap:anywhere}
 .receipt-link{display:inline-block;margin-top:8px;background:#0878ed;color:white;padding:10px 14px;border-radius:8px}
@@ -70,9 +73,9 @@ style="width:100%;padding:12px;margin-bottom:15px;border:1px solid #ccc;border-r
 <section class="card">
 <div class="warning">
 <strong>AVI SEKIRITE</strong><br>
-Paj sa a pèmèt ou konsilte demann ak foto resi yo.
-Apwobasyon ak kredi bous yo poko aktive.
-Pa konfime okenn peman san verifikasyon.
+Verifye foto resi a ak peman an anvan ou apwouve yon depo.
+Apwobasyon an ajoute lajan nan bous kliyan an.
+Chak depo ka trete yon sèl fwa.
 </div>
 </section>
 <p><a href="dashboard.html">Retounen nan Dashboard kliyan</a></p>
@@ -160,18 +163,15 @@ async function loadDeposits(){
    list.textContent="Pa gen demann depo pou kounye a.";
    return;
  }
- // Chèche kòd kliyan yo
  const userIds=[...new Set(data.map(d=>d.user_id).filter(Boolean))];
  let profiles={};
  if(userIds.length>0){
-   const {data:profileData,error:profileError}=await client
+   const {data:rows,error:profileError}=await client
      .from("profiles")
      .select("id,customer_code,full_name")
      .in("id",userIds);
-   if(!profileError&&profileData){
-     profileData.forEach(p=>{
-       profiles[p.id]=p;
-     });
+   if(!profileError&&rows){
+     rows.forEach(p=>profiles[p.id]=p);
    }
  }
  list.innerHTML="";
@@ -181,25 +181,22 @@ async function loadDeposits(){
    const customer=profiles[deposit.user_id];
    const title=document.createElement("strong");
    title.textContent="Depo #"+deposit.id;
-   const customerName=document.createElement("p");
-   customerName.textContent="Kliyan: "+
-     (customer?.full_name||"Non pa disponib");
+   const name=document.createElement("p");
+   name.textContent="Kliyan: "+(customer?.full_name||"Non pa disponib");
    const code=document.createElement("p");
    code.className="customer-code";
-   code.textContent="Kòd kliyan: "+
-     (customer?.customer_code||"Pa genyen");
-   const details=document.createElement("p");
-   details.textContent="Kantite: "+deposit.amount+
-   " HTG | Metòd: "+deposit.method;
+   code.textContent="Kòd kliyan: "+(customer?.customer_code||"Pa genyen");
+   const amount=document.createElement("p");
+   amount.textContent="Kantite: "+deposit.amount+" HTG";
+   const method=document.createElement("p");
+   method.textContent="Metòd: "+deposit.method;
    const reference=document.createElement("p");
    reference.textContent="Referans: "+(deposit.reference||"Pa bay");
    const status=document.createElement("p");
    status.textContent="Estati: "+deposit.status;
-   const user=document.createElement("p");
-   user.textContent="ID teknik kliyan: "+deposit.user_id;
    const date=document.createElement("p");
    date.textContent="Dat: "+new Date(deposit.created_at).toLocaleString();
-   item.append(title,customerName,code,details,reference,status,user,date);
+   item.append(title,name,code,amount,method,reference,status,date);
    if(deposit.receipt_path){
      const receiptText=document.createElement("p");
      receiptText.textContent="Prèv peman:";
@@ -211,18 +208,58 @@ async function loadDeposits(){
      const {data:photoData,error:photoError}=await client.storage
        .from("payment-receipts")
        .createSignedUrl(deposit.receipt_path,300);
-     if(photoError||!photoData||!photoData.signedUrl){
+     if(!photoError&&photoData?.signedUrl){
+       link.href=photoData.signedUrl;
+     }else{
        link.textContent="Foto pa disponib: "+
          (photoError?.message||"Erè enkoni");
-       link.removeAttribute("href");
-     }else{
-       link.href=photoData.signedUrl;
      }
      item.append(receiptText,link);
    }else{
      const noReceipt=document.createElement("p");
      noReceipt.textContent="Pa gen foto resi ki anrejistre.";
      item.appendChild(noReceipt);
+   }
+   if(deposit.status==="pending"){
+     const approve=document.createElement("button");
+     approve.className="approve";
+     approve.textContent="APWOUVE DEPO";
+     approve.onclick=async()=>{
+       if(!confirm("Èske ou verifye peman sa a epi ou vle ajoute "+deposit.amount+" HTG nan bous kliyan an?")){
+         return;
+       }
+       approve.disabled=true;
+       const {error}=await client.rpc("approve_deposit",{
+         p_deposit_id:deposit.id
+       });
+       if(error){
+         alert("Erè apwobasyon: "+error.message);
+         approve.disabled=false;
+         return;
+       }
+       alert("Depo a apwouve. Bous kliyan an kredite.");
+       await loadDeposits();
+     };
+     const reject=document.createElement("button");
+     reject.className="reject";
+     reject.textContent="REFIZE DEPO";
+     reject.onclick=async()=>{
+       if(!confirm("Èske ou sèten ou vle refize depo sa a?")){
+         return;
+       }
+       reject.disabled=true;
+       const {error}=await client.rpc("reject_deposit",{
+         p_deposit_id:deposit.id
+       });
+       if(error){
+         alert("Erè refi: "+error.message);
+         reject.disabled=false;
+         return;
+       }
+       alert("Demann depo a refize.");
+       await loadDeposits();
+     };
+     item.append(approve,reject);
    }
    list.appendChild(item);
  }
