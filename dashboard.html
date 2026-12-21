@@ -33,6 +33,7 @@ h3.title{font-size:18px;margin:27px 0 14px}
 .history a:last-child{border:0}
 .note{font-size:11px;color:#75849a;line-height:1.6}
 .logout{width:100%;padding:14px;border:0;border-radius:10px;background:#d33;color:white;font-weight:bold;margin:22px 0;font-size:15px;cursor:pointer}
+.logout:disabled{opacity:.6}
 #message{font-size:13px;color:#d33;overflow-wrap:anywhere}
 @media(max-width:350px){.service,.action{padding:13px 8px}.profile h3{font-size:17px}}
 </style>
@@ -88,9 +89,9 @@ h3.title{font-size:18px;margin:27px 0 14px}
 <p class="note">
  Pou sekirite ou, depo, retrè ak tranzaksyon yo dwe verifye sou sèvè a anvan yo valide.
 </p>
-
-Dekonekte
-
+<button class="logout" id="logout" type="button">
+ Dekonekte
+</button>
 <p id="message"></p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -180,14 +181,20 @@ document.getElementById("logout").addEventListener("click",async()=>{
  const message=document.getElementById("message");
  button.disabled=true;
  button.textContent="Ap dekonekte...";
- const {error}=await client.auth.signOut();
- if(error){
-  message.textContent="Erè pandan dekoneksyon: "+error.message;
+ try{
+  const {error}=await client.auth.signOut();
+  if(error){
+   message.textContent="Erè pandan dekoneksyon: "+error.message;
+   button.disabled=false;
+   button.textContent="Dekonekte";
+   return;
+  }
+  window.location.replace("index.html");
+ }catch(error){
+  message.textContent="Erè: "+error.message;
   button.disabled=false;
   button.textContent="Dekonekte";
-  return;
  }
- window.location.replace("index.html");
 });
 </script>
 </body>
