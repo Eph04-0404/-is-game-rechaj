@@ -60,7 +60,7 @@ style="width:100%;padding:12px;margin-bottom:15px;border:1px solid #ccc;border-r
 </section>
 <section class="card">
 <h3>Jesyon retrè</h3>
-<p>Konsilte demann retrè kliyan yo.</p>
+<div id="withdrawalList">Ap chaje demann retrè yo...</div>
 </section>
 <section class="card">
 <h3>Jesyon kòmand</h3>
@@ -74,17 +74,22 @@ style="width:100%;padding:12px;margin-bottom:15px;border:1px solid #ccc;border-r
 <div class="warning">
 <strong>AVI SEKIRITE</strong><br>
 Verifye foto resi a ak peman an anvan ou apwouve yon depo.
-Apwobasyon an ajoute lajan nan bous kliyan an.
-Chak depo ka trete yon sèl fwa.
+Apwobasyon depo ajoute lajan nan bous kliyan an.
+Chak depo ka trete yon sèl fwa.<br><br>
+Pou retrè, fè transfè MonCash/NatCash la anvan ou apwouve demann lan.
+Si ou refize retrè a, lajan an retounen nan bous kliyan an.
 </div>
 </section>
 <p><a href="dashboard.html">Retounen nan Dashboard kliyan</a></p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL="https://ijjlxpzvjlxvrosujubf.supabase.co";
+const SUPABASE_URL="https://ijjlxpzvjlxvrosujubq.supabase.co";
 const SUPABASE_KEY="sb_publishable_ysav7AmN1czzhrqUCADRzQ_Cg7cbMB-";
-const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const client=window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 async function verifyAdmin(){
  const {data:{user},error}=await client.auth.getUser();
  if(error||!user){
@@ -113,9 +118,9 @@ async function loadCustomers(){
  const list=document.getElementById("customerList");
  list.textContent="Ap chaje kliyan yo...";
  const {data,error}=await client
- .from("profiles")
- .select("id,full_name,role,created_at,customer_code")
- .order("created_at",{ascending:false});
+   .from("profiles")
+   .select("id,full_name,role,created_at,customer_code")
+   .order("created_at",{ascending:false});
  if(error){
    list.textContent="Erè: "+error.message;
    return;
@@ -152,9 +157,9 @@ async function loadDeposits(){
  const list=document.getElementById("depositList");
  list.textContent="Ap chaje demann depo yo...";
  const {data,error}=await client
- .from("deposits")
- .select("id,user_id,amount,method,reference,status,created_at,receipt_path")
- .order("created_at",{ascending:false});
+   .from("deposits")
+   .select("id,user_id,amount,method,reference,status,created_at,receipt_path")
+   .order("created_at",{ascending:false});
  if(error){
    list.textContent="Erè depo: "+error.message;
    return;
@@ -264,11 +269,106 @@ async function loadDeposits(){
    list.appendChild(item);
  }
 }
+async function loadWithdrawals(){
+ const list=document.getElementById("withdrawalList");
+ list.textContent="Ap chaje demann retrè yo...";
+ const {data,error}=await client
+   .from("withdrawals")
+   .select("id,user_id,method,amount,account_number,recipient_name,status,created_at")
+   .order("created_at",{ascending:false});
+ if(error){
+   list.textContent="Erè retrè: "+error.message;
+   return;
+ }
+ if(!data||data.length===0){
+   list.textContent="Pa gen demann retrè pou kounye a.";
+   return;
+ }
+ const userIds=[...new Set(data.map(w=>w.user_id).filter(Boolean))];
+ let profiles={};
+ if(userIds.length){
+   const {data:rows}=await client
+     .from("profiles")
+     .select("id,full_name,customer_code")
+     .in("id",userIds);
+   if(rows){
+     rows.forEach(p=>profiles[p.id]=p);
+   }
+ }
+ list.innerHTML="";
+ for(const withdrawal of data){
+   const item=document.createElement("div");
+   item.className="deposit-item";
+   const customer=profiles[withdrawal.user_id];
+   const title=document.createElement("strong");
+   title.textContent="Retrè #"+withdrawal.id;
+   item.appendChild(title);
+   const details=[
+     "Kliyan: "+(customer?.full_name||"Non pa disponib"),
+     "Kòd kliyan: "+(customer?.customer_code||"Pa genyen"),
+     "Montan: "+withdrawal.amount+" HTG",
+     "Metòd: "+withdrawal.method,
+     "Nimewo kont: "+withdrawal.account_number,
+     "Moun k ap resevwa: "+(withdrawal.recipient_name||"Pa bay"),
+     "Estati: "+withdrawal.status,
+     "Dat: "+new Date(withdrawal.created_at).toLocaleString()
+   ];
+   details.forEach(text=>{
+     const p=document.createElement("p");
+     p.textContent=text;
+     item.appendChild(p);
+   });
+   if(withdrawal.status==="pending"){
+     const approve=document.createElement("button");
+     approve.className="approve";
+     approve.textContent="APWOUVE RETRÈ";
+     approve.onclick=async()=>{
+       if(!confirm(
+         "Èske ou deja voye "+withdrawal.amount+
+         " HTG bay kliyan an? Se sèlman apre transfè a ou dwe apwouve."
+       )) return;
+       approve.disabled=true;
+       const {error}=await client.rpc("approve_withdrawal",{
+         p_withdrawal_id:withdrawal.id
+       });
+       if(error){
+         alert("Erè: "+error.message);
+         approve.disabled=false;
+         return;
+       }
+       alert("Retrè a apwouve.");
+       await loadWithdrawals();
+     };
+     const reject=document.createElement("button");
+     reject.className="reject";
+     reject.textContent="REFIZE RETRÈ";
+     reject.onclick=async()=>{
+       if(!confirm(
+         "Èske ou sèten ou vle refize retrè sa a? Lajan an ap retounen nan bous kliyan an."
+       )) return;
+       reject.disabled=true;
+       const {error}=await client.rpc("reject_withdrawal",{
+         p_withdrawal_id:withdrawal.id
+       });
+       if(error){
+         alert("Erè: "+error.message);
+         reject.disabled=false;
+         return;
+       }
+       alert("Retrè a refize. Lajan an retounen nan bous kliyan an.");
+       await loadWithdrawals();
+     };
+     item.append(approve,reject);
+   }
+   list.appendChild(item);
+ }
+}
 async function startAdmin(){
  const allowed=await verifyAdmin();
  if(!allowed)return;
  await loadCustomers();
  await loadDeposits();
+ await loadWithdrawals();
 }
 startAdmin();
 </script>
